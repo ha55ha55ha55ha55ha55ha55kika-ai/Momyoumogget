@@ -14,16 +14,19 @@ public class GuardService extends Service {
 
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_OFF) check();
+            check("bt"); check("wifi");
         }
     };
 
-    private void check() {
-        if (Bt.isOn(this) || Bt.prefs(this).getBoolean("allowOff", false) || fromSettings()) return;
+    private void check(String k) {
+        if (!Bt.get(this, "guard_" + k) || Bt.isOn(this, k) || Bt.get(this, "allow_" + k)) return;
+        if (fromSettings()) return;
         // показываем "выключен", а на самом деле включаем обратно
-        Bt.prefs(this).edit().putBoolean("fakeOff", true).apply();
-        Toast.makeText(this, "Bluetooth выключен", Toast.LENGTH_SHORT).show();
-        handler.postDelayed(() -> Bt.set(this, true), 500);
+        if (!Bt.get(this, "fake_" + k)) {
+            Bt.put(this, "fake_" + k, true);
+            Toast.makeText(this, Bt.name(k) + " выключен", Toast.LENGTH_SHORT).show();
+        }
+        handler.postDelayed(() -> Bt.set(this, k, true), 700);
     }
 
     /** true, если последним на экране было приложение "Настройки". */
@@ -47,10 +50,12 @@ public class GuardService extends Service {
         startForeground(1, new Notification.Builder(this, "g")
                 .setSmallIcon(android.R.drawable.ic_menu_info_details)
                 .setContentTitle("Служба работает").build());
-        registerReceiver(receiver, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+        IntentFilter f = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
+        f.addAction(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION);
+        registerReceiver(receiver, f);
     }
 
-    @Override public int onStartCommand(Intent i, int f, int id) { check(); return START_STICKY; }
+    @Override public int onStartCommand(Intent i, int f, int id) { check("bt"); check("wifi"); return START_STICKY; }
     @Override public void onDestroy() { unregisterReceiver(receiver); super.onDestroy(); }
     @Override public IBinder onBind(Intent i) { return null; }
 }

@@ -5,10 +5,11 @@ android {
     defaultConfig {
         applicationId 'my.btguard'
         minSdk 26
-        // 32: на Android 13+ только так можно включать Bluetooth из кода
-        targetSdk 32
-        versionCode 1
-        versionName '1.0'
+        // 28: только так приложение может включать Wi-Fi и Bluetooth
+        targetSdk 28
+        versionCode 2
+        versionName '2.0'
     }
+    signingConfigs { debug { storeFile file("my.keystore"); storePassword "android"; keyAlias "k"; keyPassword "android" } }
     lint { checkReleaseBuilds false }
 }
