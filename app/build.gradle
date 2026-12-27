@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'my.btguard'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'my.btguard'
+        minSdk 26
+        // 32: на Android 13+ только так можно включать Bluetooth из кода
+        targetSdk 32
+        versionCode 1
+        versionName '1.0'
+    }
+    lint { checkReleaseBuilds false }
+}
